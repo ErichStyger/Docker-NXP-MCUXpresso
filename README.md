@@ -80,6 +80,22 @@ docker create -i -t --name nxp-mcuxpresso-container erichstyger/nxp-mcuxpresso-i
 docker start -i nxp-mcuxpresso-container
 ```
 
+## Using podman
+podman (https://podman.io/) is a free and open source container tool.
+Below are the steps to use podman instead of docker:
+- go to https://podman.io/ and install the tools
+- build the container with 
+```
+podman build -t nxp-mcuxpresso-image .
+```
+- create container from image:
+```
+podman create -it --name nxp-mcuxpresso-container nxp-mcuxpresso-image
+```
+- start the container:
+```
+podman start -ai nxp-mcuxpresso-container
+```
 
 I hope this is useful,
 
