@@ -120,7 +120,7 @@ RUN /apps/venv/bin/python -m pip install --no-cache-dir \
 # Install SEGGER debugging tools
 # for x86:           JLink_Linux_V980_x86_64.deb
 # for Apple silicon: JLink_Linux_V980_arm64.deb
-ARG SEGGER_VERSION="V980"
+ARG SEGGER_VERSION="V1012"
 RUN \
     cd /apps \
     && curl -d "accept_license_agreement=accepted&submit=Download+software" -X POST -O "https://www.segger.com/downloads/jlink/JLink_Linux_${SEGGER_VERSION}_${HOST_MACHINE_INTEL64_ARM64}.deb" 
@@ -227,7 +227,7 @@ USER root
 # Install the MCUXpresso Config tools (pins, clocks, ...)
 # Install MCUXpresso Config Tools
 # The installer is downloaded manually from NXP.
-# installed as /opt/nxp/MCUX_CFG_26.09/bin/tools
+# installed as /opt/nxp/MCUX_CFG_26.12/bin/tools
 # Prepare MIME database and install MCUXpresso Config Tools
 # Cannot use a simple COPY as it cannot be combined with the 'if-fi' check
 RUN --mount=type=bind,source=config-tools,target=/tmp/config-tools \
@@ -258,7 +258,8 @@ RUN --mount=type=bind,source=config-tools,target=/tmp/config-tools \
         fi; \
         dpkg --configure -a; \
         apt-get -o Acquire::Retries=5 install -f -y; \
-        test "$(dpkg-query -W -f='${Status}' mcuxpresso-config-tools-26.09)" = "install ok installed"; \
+        dpkg-query -W -f='${Package} ${Status}\n' 'mcuxpresso-config-tools-*' \
+          | grep -Eq '^mcuxpresso-config-tools-[^ ]+ install ok installed$'; \
         rm /apps/config-tools-installer.deb.bin; \
     fi
 # Copy and extract the MCU data files for offline usage
@@ -279,12 +280,12 @@ USER root
 
 #####################################################################################################
 # Download and install PEMICRO debug software
-# Note: file name with "10110000" means v10.11
+# Note: file name with "10190000" means v10.19
 RUN \
     apt-get install -y libusb-0.1-4
 RUN \
     cd /apps \
-    && wget -O pemicro-gdb.deb "https://www.pemicro.com/fixedlinks/pemicrogdbserver_10110000_x64.deb" 
+    && wget -O pemicro-gdb.deb "https://www.pemicro.com/fixedlinks/pemicrogdbserver_10190000_x64.deb" 
 # installing the .deb file without the postinst script inside the package: need to set USB drivers on the host.
 RUN dpkg-deb -x /apps/pemicro-gdb.deb / \
     && chmod 755 /usr/local/pemicrogdbserver/pegdbserver_console \
@@ -301,7 +302,7 @@ ENV PATH="/usr/local/pemicrogdbserver:/usr/local/pemicrogdbserver/gdb:${PATH}"
 #####################################################################################################
 # Install NXP LinkServer software
 # which version to use:
-ARG LINKSERVER_VERSION="26.9.130"
+ARG LINKSERVER_VERSION="26.12.162"
 # x86:              LinkServer_${LINKSERVER_VERSION}.x86_64.deb.bin
 # Apple silicon:    LinkServer_${LINKSERVER_VERSION}.arm64.dmg
 # Install LinkServer dependencies. USB udev rules are managed by the Docker host.
@@ -338,7 +339,7 @@ ENV PATH="/usr/local/LinkServer_${LINKSERVER_VERSION}:${PATH}"
 
 #####################################################################################################
 # Download and install addditional NXP debugger support
-ARG NXP_DEBUG_COMMON_VERSION="26.10"
+ARG NXP_DEBUG_COMMON_VERSION="26.12"
 RUN \
     cd /apps \
     && wget -O debug_common.tar "https://www.nxp.com/lgfiles/updates/mcuxpresso/debug_common-${NXP_DEBUG_COMMON_VERSION}.tar"
