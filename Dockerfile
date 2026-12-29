@@ -213,6 +213,31 @@ RUN dpkg-divert --local --rename --add /usr/bin/pkexec \
     && sed -i 's/\r$//' /usr/bin/pkexec \
     && rm /tmp/pkexec-shim.sh
 
+#####################################################################################################
+# Create virtual python environment for MCUXpresso and Zephyr
+USER vscode
+RUN \
+    wget https://github.com/astral-sh/python-build-standalone/releases/download/20260211/cpython-3.12.12+20260211-x86_64-unknown-linux-gnu-install_only.tar.gz \
+        -O /home/vscode/python312.tar.gz \
+    && mkdir -p /home/vscode/.mcuxpressotools/python-3.12 \
+    && tar -xzf /home/vscode/python312.tar.gz \
+       --strip-components=1 -C /home/vscode/.mcuxpressotools/python-3.12 \
+    && python -m venv /home/vscode/.mcuxpressotools/.mcux-venv-3.12 \
+    && /home/vscode/.mcuxpressotools/.mcux-venv-3.12/bin/python3.12 -m pip install --no-cache-dir uv \
+    && /home/vscode/.mcuxpressotools/.mcux-venv-3.12/bin/python3.12 -m uv pip install west --upgrade \
+    && /home/vscode/.mcuxpressotools/.mcux-venv-3.12/bin/python3.12 -m uv pip install anytree plotly gitlint junit2html \
+    && /home/vscode/.mcuxpressotools/.mcux-venv-3.12/bin/python3.12 -m uv pip install anytree awscli canopen \
+        "clang-format>=15.0.0" colorama coverage "cbor>=1.0.0" "elasticsearch<9" "exceptiongroup>=1.0.0rc8" \
+        "gcovr==8.6" "gitlint-core>=0.19.1" "gitpython>=3.1.50" graphviz ijson intelhex jsonschema junit2html \
+        "junitparser>=4.0.1" lpc_checksum "lxml>=6.1.0" mypy natsort "numpy>=1.26.4" "opencv-python>=4.9.0.80" \
+        packaging "patool>=2.0.0" "Pillow>=12.2.0" plotly "ply>=3.10" "psutil>=5.6.6" "pyelftools>=0.29" "pygithub>=2.7.0" \
+        pykwalify pylink-square "pylint>=3" "pyocd>=0.36.0" pyserial "pytest>=9.0.3" "python-can>=4.3.0" "python-dotenv>=1.2.2" \
+        "PyYAML>=6.0" "requests>=2.33.0" "reuse>=6.0.0" "ruff==0.14.2" semver "setuptools>=70.2.0" "spdx-python-model>=0.0.5" \
+        spdx-tools spdx3-validate sphinx-lint "spsdk>=3.0.0" tabulate tox "tqdm>=4.67.1" \
+        unidiff vermin "west>=1.4.0" xlsxwriter yamllint zeroconf \
+    && rm /home/vscode/python312.tar.gz
+# Back to root
+USER root
 
 #####################################################################################################
 # Create directories expected by the MCUXpresso VS Code extension:
