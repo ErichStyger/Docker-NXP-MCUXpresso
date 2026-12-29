@@ -36,6 +36,10 @@ docker build -t nxp-mcuxpresso-image .
 ```
 docker create -i -t --name nxp-mcuxpresso-container nxp-mcuxpresso-image
 ```
+- to delete an existing container:
+```
+docker rm nxp-mcuxpresso-container
+``
 - start the container:
 ```
 docker start -i nxp-mcuxpresso-container
@@ -48,22 +52,22 @@ docker login
 ```
 Create a tagged image:
 ```
-docker tag nxp-mcuxpresso-image erichstyger/nxp-mcuxpresso-image:v3
+docker tag nxp-mcuxpresso-image erichstyger/nxp-mcuxpresso-image:v4
 ```
-additionally, tag it as the latest version:
+Additionally, tag it as the latest version:
 ```
 docker tag nxp-mcuxpresso-image erichstyger/nxp-mcuxpresso-image:latest
 ```
 
 Push it to the dockerhub repository:
 ```
-docker push erichstyger/nxp-mcuxpresso-image:v3
+docker push erichstyger/nxp-mcuxpresso-image:v4
 docker push erichstyger/nxp-mcuxpresso-image:latest
 ```
 
 Pulling an image from the repository on https://hub.docker.com/:
 ```
-docker pull erichstyger/nxp-mcuxpresso-image:v3
+docker pull erichstyger/nxp-mcuxpresso-image:v4
 docker pull erichstyger/nxp-mcuxpresso-image:latest
 ```
 
